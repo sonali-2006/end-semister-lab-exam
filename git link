@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Attendance</title>
+</head>
+<body>
+<h2>Classroom Attendance</h2>
+<div id="students"></div>
+<button onclick="showResult()">Show Attendance</button>
+<button onclick="dispatch({type:'RESET'})">Reset</button>
+
+<table id="result" border="1">
+<tr><th>Student</th><th>Status</th></tr>
+</table>
+
+<script>
+let state = [
+  {id:1,name:"Ravi",status:"Not Marked"},
+  {id:2,name:"Anita",status:"Not Marked"},
+  {id:3,name:"Kiran",status:"Not Marked"}
+];
+
+function reducer(s,a){
+  if(a.type==='PRESENT') return s.map(x=>x.id===a.id?{...x,status:"Present"}:x);
+  if(a.type==='ABSENT') return s.map(x=>x.id===a.id?{...x,status:"Absent"}:x);
+  if(a.type==='RESET') return state.map(x=>({...x,status:"Not Marked"}));
+  return s;
+}
+
+function dispatch(action){
+  state = reducer(state,action);
+  render();
+}
+
+function render(){
+  const div = document.getElementById("students");
+  div.innerHTML = state.map(s=>`
+    <p>${s.name} - ${s.status} 
+    <button onclick="dispatch({type:'PRESENT',id:${s.id}})">Present</button>
+    <button onclick="dispatch({type:'ABSENT',id:${s.id}})">Absent</button>
+    </p>`).join('');
+}
+
+function showResult(){
+  const table = document.getElementById("result");
+  table.innerHTML = `<tr><th>Student</th><th>Status</th></tr>`+
+    state.map(s=>`<tr><td>${s.name}</td><td>${s.status}</td></tr>`).join('');
+}
+
+render();
+</script>
+</body>
+</html>
